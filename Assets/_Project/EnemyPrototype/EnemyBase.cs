@@ -5,8 +5,12 @@ public class EnemyBase : MonoBehaviour
     private FullPlayerController player;
 
     [SerializeField] protected int health;
+    [SerializeField] protected float speed = 1.0f;
+    [SerializeField] protected float detectRange = 10.0f;
     [SerializeField] protected float genericStateTimer;
-    [SerializeField] protected Transform pathingDestination;
+    [SerializeField] protected Vector3 home;
+    [SerializeField] protected Vector3 pathingDestination;
+    [SerializeField] protected EnemyPathfinding pathways;
 
     protected enum EnemyState
     {
@@ -18,14 +22,16 @@ public class EnemyBase : MonoBehaviour
     }
 
     [SerializeField] protected EnemyState myState;
-    [SerializeField] protected EnemyState afterIdleState;
+    [SerializeField] protected EnemyState nextState;
 
     void Start()
     {
         player = FindAnyObjectByType<FullPlayerController>();
         myState = EnemyState.IDLE;
         genericStateTimer = 1.0f;
-        afterIdleState = EnemyState.WANDER;
+        nextState = EnemyState.WANDER;
+        home = transform.position;
+        pathingDestination = home;
     }
 
     public void TakeDamage(int damage)
@@ -41,7 +47,7 @@ public class EnemyBase : MonoBehaviour
         }
         else
         {
-            afterIdleState = state;
+            nextState = state;
             myState = EnemyState.IDLE;
             genericStateTimer = idleTime;
         }
@@ -52,11 +58,6 @@ public class EnemyBase : MonoBehaviour
         if (health <= 0)
         {
             Die();
-        }
-
-        if (Vector3.Distance(transform.position,player.transform.position) < 10.0f)
-        {
-
         }
 
         switch (myState)
@@ -77,6 +78,23 @@ public class EnemyBase : MonoBehaviour
                 AttackState();
                 break;
         }
+
+        if (genericStateTimer > 0.0f)
+        {
+            genericStateTimer -= Time.deltaTime;
+            if (genericStateTimer < 0.0f)
+            {
+                myState = nextState;
+            }
+        }
+    }
+
+    protected virtual void DetectPlayer()
+    {
+        if (Vector3.Distance(transform.position, player.transform.position) < detectRange)
+        {
+
+        }
     }
 
     protected virtual void Die()
@@ -86,17 +104,27 @@ public class EnemyBase : MonoBehaviour
 
     protected virtual void IdleState()
     {
-        genericStateTimer -= Time.deltaTime;
-        if (genericStateTimer <= 0.0f)
+        if (genericStateTimer < 0.0f)
         {
-            myState = afterIdleState;
+            nextState = EnemyState.WANDER;
+            genericStateTimer = Random.Range(1.0f, 2.0f);
         }
     }
 
     protected virtual void WanderState()
     {
-        transform.position = Vector3.MoveTowards(transform.position, pathingDestination.position, Time.deltaTime);
+        if (genericStateTimer < 0.0f)
+        {
+            nextState = EnemyState.IDLE;
+            pathingDestination = home + new Vector3(Random.Range(-1.0f, 1.0f), 0.0f, Random.Range(-1.0f, 1.0f));
+            genericStateTimer = 1.0f;
+        }
+        transform.position = Vector3.MoveTowards(transform.position, pathingDestination, speed * Time.deltaTime);
         transform.LookAt(pathingDestination,Vector3.up);
+        if (Vector3.Distance(transform.position, pathingDestination) > 0.1f)
+        {
+            genericStateTimer = 1.0f;
+        }
     }
 
     protected virtual void ChaseState()
@@ -112,5 +140,19 @@ public class EnemyBase : MonoBehaviour
     protected virtual void AttackState()
     {
 
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        if (myState == EnemyState.CHASE)
+        {
+            Gizmos.color = Color.red;
+        }
+        else
+        {
+            Gizmos.color = Color.blue;
+        }
+
+        Gizmos.DrawWireSphere(transform.position, detectRange);
     }
 }
