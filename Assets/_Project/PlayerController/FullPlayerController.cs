@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public class FullPlayerController : MonoBehaviour, PlayerInputReceiver, Interaction
+public class FullPlayerController : MonoBehaviour, PlayerInputReceiver, Interaction, Winner
 {
     [SerializeField] private PlayerLocomotionController locomotion;
     [SerializeField] private  PlayerCameraViewController viewer;

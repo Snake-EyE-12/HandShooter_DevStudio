@@ -16,13 +16,13 @@ public class Health : MonoBehaviour
 
     private void Reset()
     {
-        display.SetValue(1);
+        display?.SetValue(1);
     }
 
     public void TakeDamage(int amount)
     {
         damageTaken += amount;
-        display.SetValue(GetPercentage());
+        display?.SetValue(GetPercentage());
         if (damageTaken >= initialHealth)
         {
             Die();

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class FingerCollector : MonoBehaviour
+public class FingerCollector : MonoBehaviour, Winner
 {
     private List<Finger> fingers = new List<Finger>();
 
